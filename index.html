@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Гражданское общество</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0fdf4;
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        .option-btn.selected {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        .option-btn.correct {
+            border-color: #22c55e;
+            background-color: #f0fdf4;
+            color: #166534;
+        }
+        .option-btn.wrong {
+            border-color: #ef4444;
+            background-color: #fef2f2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-3xl w-full bg-white rounded-2xl shadow-xl overflow-hidden">
+        <!-- Header -->
+        <div class="bg-slate-900 text-white p-6 text-center">
+            <h1 class="text-2xl font-bold">Гражданское общество: понятие, основы и институты</h1>
+            <p class="text-slate-300 mt-2 text-sm">Проверка знаний по §3</p>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="p-6 md:p-8">
+            
+            <!-- Progress Bar -->
+            <div class="mb-6">
+                <div class="flex justify-between text-sm text-slate-500 mb-2">
+                    <span id="question-counter">Вопрос 1 из 10</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-2">
+                    <div id="progress-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 10%"></div>
+                </div>
+            </div>
+
+            <!-- Question area -->
+            <div id="question-area">
+                <h2 id="question-text" class="text-xl font-semibold text-slate-800 mb-6">Текст вопроса</h2>
+                
+                <div id="options-container" class="space-y-3">
+                    <!-- Options will be injected here by JS -->
+                </div>
+            </div>
+
+            <!-- Next Button -->
+            <div class="mt-8 flex justify-end">
+                <button id="next-btn" class="hidden bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-lg transition duration-200">
+                    Следующий вопрос
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Container -->
+        <div id="results-container" class="hidden p-8 text-center">
+            <div class="inline-flex items-center justify-center w-24 h-24 bg-blue-100 rounded-full mb-6">
+                <svg class="w-12 h-12 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <h2 class="text-3xl font-bold text-slate-800 mb-2">Тест завершен!</h2>
+            <p class="text-lg text-slate-600 mb-6">Ваш результат: <span id="score-display" class="font-bold text-blue-600 text-2xl">0</span> из 10</p>
+            
+            <div id="feedback-message" class="text-slate-700 mb-8 p-4 bg-slate-50 rounded-lg border border-slate-200">
+                <!-- Feedback message -->
+            </div>
+
+            <button id="restart-btn" class="bg-slate-900 hover:bg-slate-800 text-white font-medium py-3 px-8 rounded-lg transition duration-200">
+                Пройти тест заново
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Что подразумевается под термином «гражданское общество» в рамках изученного материала?",
+                options: [
+                    "Система государственных органов и министерств",
+                    "Общественные отношения между индивидами, не зависящие от государства",
+                    "Совокупность всех граждан, проживающих на территории страны",
+                    "Политическая партия, имеющая большинство в парламенте",
+                    "Организация Объединенных Наций и ее подразделения"
+                ],
+                correct: 1
+            },
+            {
+                question: "Что является главной идеей гражданского общества?",
+                options: [
+                    "Полное подчинение граждан государственным органам",
+                    "Уничтожение любых форм государственной власти",
+                    "Идея самостоятельности, независимости и свободы субъектов",
+                    "Абсолютное экономическое равенство всех членов общества",
+                    "Создание единой мировой политической системы"
+                ],
+                correct: 2
+            },
+            {
+                question: "Какое условие необходимо для успешного существования правового государства?",
+                options: [
+                    "Жесткая цензура в СМИ",
+                    "Наличие единой государственной идеологии",
+                    "Наличие развитого гражданского общества",
+                    "Полный контроль государства над экономикой",
+                    "Однопартийная политическая система"
+                ],
+                correct: 2
+            },
+            {
+                question: "Что из перечисленного является первичной и наиболее устойчивой социальной ячейкой гражданского общества?",
+                options: [
+                    "Политическая партия",
+                    "Профессиональный союз",
+                    "Общественный фонд",
+                    "Семья",
+                    "Трудовой коллектив"
+                ],
+                correct: 3
+            },
+            {
+                question: "Какова главная цель политических партий как института гражданского общества?",
+                options: [
+                    "Организация спортивных и культурных мероприятий",
+                    "Влияние на власть и борьба за нее законными методами",
+                    "Оказание благотворительной помощи нуждающимся",
+                    "Управление производственными предприятиями",
+                    "Защита экологической среды обитания"
+                ],
+                correct: 1
+            },
+            {
+                question: "Какие политические партии упоминаются в материале как примеры действующих в Казахстане?",
+                options: [
+                    "Демократическая и Республиканская партии",
+                    "Лейбористская и Консервативная партии",
+                    "Amanat, «Ақ жол», Коммунистическая народная партия",
+                    "Партия зеленых и Партия пиратов",
+                    "Либерально-демократическая партия и Социалистическая партия"
+                ],
+                correct: 2
+            },
+            {
+                question: "Какое общественное движение конца XX века приводится как яркий пример силы гражданского общества в Казахстане?",
+                options: [
+                    "Гринпис (Greenpeace)",
+                    "Алаш",
+                    "Желтоксан",
+                    "Невада — Семей",
+                    "Красный Полумесяц"
+                ],
+                correct: 3
+            },
+            {
+                question: "Что являлось главной целью общественного движения «Невада — Семей»?",
+                options: [
+                    "Развитие космической программы",
+                    "Борьба за права женщин",
+                    "Закрытие ядерных полигонов на территории Казахстана",
+                    "Поддержка малого и среднего бизнеса",
+                    "Реформа системы высшего образования"
+                ],
+                correct: 2
+            },
+            {
+                question: "На чем, согласно определению, основывается семья как главный институт гражданского общества?",
+                options: [
+                    "Исключительно на экономическом расчете",
+                    "На политических взглядах и партийной принадлежности",
+                    "На кровном родстве или браке супругов и их детей",
+                    "На совместной трудовой деятельности",
+                    "На территориальном соседстве"
+                ],
+                correct: 2
+            },
+            {
+                question: "Какая структура НЕ относится к институтам гражданского общества?",
+                options: [
+                    "Общественное движение",
+                    "Политическая партия",
+                    "Профсоюзная организация",
+                    "Государственное министерство",
+                    "Семья"
+                ],
+                correct: 3
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let hasAnswered = false;
+
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const progressFill = document.getElementById('progress-bar');
+        const questionCounter = document.getElementById('question-counter');
+        const quizContainer = document.getElementById('quiz-container');
+        const resultsContainer = document.getElementById('results-container');
+        const scoreDisplay = document.getElementById('score-display');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function initQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            quizContainer.classList.remove('hidden');
+            resultsContainer.classList.add('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            hasAnswered = false;
+            nextBtn.classList.add('hidden');
+            
+            const currentQuizData = quizData[currentQuestion];
+            questionText.innerText = currentQuizData.question;
+            
+            // Update progress
+            questionCounter.innerText = `Вопрос ${currentQuestion + 1} из ${quizData.length}`;
+            progressFill.style.width = `${((currentQuestion + 1) / quizData.length) * 100}%`;
+
+            // Clear previous options
+            optionsContainer.innerHTML = '';
+
+            // Add options
+            currentQuizData.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn w-full text-left p-4 border-2 border-slate-200 rounded-xl font-medium text-slate-700 bg-white cursor-pointer flex items-center gap-3';
+                
+                const letter = String.fromCharCode(65 + index); // A, B, C, D, E
+                
+                button.innerHTML = `
+                    <span class="flex-shrink-0 w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 text-slate-600 font-bold border border-slate-200">${letter}</span>
+                    <span>${option}</span>
+                `;
+                
+                button.onclick = () => selectOption(index, button);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectOption(selectedIndex, buttonElement) {
+            if (hasAnswered) return;
+            hasAnswered = true;
+
+            const correctIndex = quizData[currentQuestion].correct;
+            const buttons = optionsContainer.children;
+
+            // Check answer
+            if (selectedIndex === correctIndex) {
+                buttonElement.classList.add('correct');
+                score++;
+            } else {
+                buttonElement.classList.add('wrong');
+                // Highlight correct answer
+                buttons[correctIndex].classList.add('correct');
+            }
+
+            // Disable all buttons
+            for (let btn of buttons) {
+                btn.disabled = true;
+                btn.classList.remove('cursor-pointer');
+                if(!btn.classList.contains('correct') && !btn.classList.contains('wrong')) {
+                    btn.classList.add('opacity-50');
+                }
+            }
+
+            // Show next button
+            if (currentQuestion < quizData.length - 1) {
+                nextBtn.innerText = 'Следующий вопрос';
+            } else {
+                nextBtn.innerText = 'Показать результаты';
+            }
+            nextBtn.classList.remove('hidden');
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestion++;
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        function showResults() {
+            quizContainer.classList.add('hidden');
+            resultsContainer.classList.remove('hidden');
+            scoreDisplay.innerText = score;
+
+            let feedback = '';
+            if (score === 10) {
+                feedback = '<strong>Отлично!</strong> Вы идеально усвоили материал урока по теме "Гражданское общество".';
+            } else if (score >= 7) {
+                feedback = '<strong>Хороший результат!</strong> Вы прекрасно разбираетесь в институтах гражданского общества, но есть небольшие пробелы.';
+            } else if (score >= 4) {
+                feedback = '<strong>Удовлетворительно.</strong> Рекомендуется еще раз перечитать презентацию (особенно признаки и институты гражданского общества).';
+            } else {
+                feedback = '<strong>Слабовато.</strong> Похоже, материал не усвоен. Обязательно повторите тему "Гражданское общество".';
+            }
+
+            feedbackMessage.innerHTML = feedback;
+        }
+
+        restartBtn.addEventListener('click', initQuiz);
+
+        // Start quiz on load
+        initQuiz();
+    </script>
+</body>
+</html>
